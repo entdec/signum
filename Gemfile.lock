@@ -13,7 +13,7 @@ GIT
 PATH
   remote: .
   specs:
-    signum (0.9.0)
+    signum (0.9.1)
       importmap-rails
       pg
       rails (> 6.0)
@@ -288,15 +288,15 @@ GEM
     tzinfo (2.0.6)
       concurrent-ruby (~> 1.0)
     unicode-display_width (2.5.0)
-    view_component (4.24.0)
+    view_component (4.25.0)
       actionview (>= 7.1.0)
       activesupport (>= 7.1.0)
       prism (>= 1.0)
     webrick (1.8.1)
-    websocket-driver (0.8.2)
+    websocket-driver (0.9.1)
       base64
-      websocket-extensions (>= 0.1.0)
-    websocket-extensions (0.1.5)
+      websocket-extensions (>= 0.2.0)
+    websocket-extensions (0.3.0)
     zeitwerk (2.6.13)
 
 GEM
