@@ -33,6 +33,9 @@ module Signum
     option :hide_after, default: 3000
     option :base_controller, default: "::ApplicationController"
     option :current_user, default: lambda {}
+    # The records whose signals the current user gets besides their own, e.g. -> { [Current.account] }; a page without
+    # a user gets none of them
+    option :groups, default: -> { [] }
     option :drawer_notifications_container_id, default: ->(signalable = nil) {
       signalable.is_a?(String) ? "drawer_notifications_#{signalable}" : "drawer_notifications_#{(signalable || Signum.config.current_user.call)&.class&.name}_#{(signalable || Signum.config.current_user.call)&.id}"
     }

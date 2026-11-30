@@ -1,4 +1,11 @@
 module Signum
+  # A notification, broadcast to the stream of whom it is for, never to everyone's (Signum::Notifications::Component
+  # subscribes a page to its streams):
+  #
+  # - a user's (signalable a user): [user, :signals], theirs alone
+  # - a group's (signalable another record, e.g. an account): [record, :signals], of the users whose page has it among
+  #   Signum.config.groups
+  # - a key's: [:signals, key], of the pages that pass it (the component's keys), or every page's for "all"
   class Signal < ApplicationRecord
     belongs_to :signalable, polymorphic: true, optional: true
     belongs_to :subjectable, polymorphic: true, optional: true
@@ -10,13 +17,23 @@ module Signum
     after_create_commit :broadcast_create
     after_update_commit :broadcast_update
 
+    # The stream it is broadcast to
+    def stream = Signum.stream_for(key.presence || signalable)
+
+    # Whether it is the user's to show or close: their own, or one for a group or key, which isn't anyone's
+    def for?(user)
+      return signalable == user if signalable_type == Signum.config.user_model_name
+
+      true
+    end
+
     def broadcast_create
       broadcast! if can_broadcast?
 
-      broadcast_prepend_to(:signals, target: Signum.config.balloon_notifications_container_id.call(key || signalable),
+      broadcast_prepend_to(*stream, target: Signum.config.balloon_notifications_container_id.call(key.presence || signalable),
         html: ActionController::Base.render(Signum::Notification::Component.new(self)))
 
-      broadcast_prepend_to(:signals, target: Signum.config.drawer_notifications_container_id.call(key || signalable),
+      broadcast_prepend_to(*stream, target: Signum.config.drawer_notifications_container_id.call(key.presence || signalable),
         html: ActionController::Base.render(Signum::NotificationDrawerItem::Component.new(signal: self)))
     end
 
@@ -24,13 +41,13 @@ module Signum
       return if saved_change_to_state? && (broadcasted? || shown?)
 
       if saved_change_to_state? && closed?
-        broadcast_remove_to(:signals, target: "notification_drawer_item_parent_#{signalable_id}_#{id}")
+        broadcast_remove_to(*stream, target: "notification_drawer_item_parent_#{signalable_id}_#{id}")
         return
       end
 
-      broadcast_replace_to(:signals, target: Signum.config.notification_body_id.call(:balloon, self),
+      broadcast_replace_to(*stream, target: Signum.config.notification_body_id.call(:balloon, self),
         html: ActionController::Base.render(Signum::NotificationBody::Component.new(self, {type: :balloon, timeout: 5})))
-      broadcast_replace_to(:signals, target: Signum.config.notification_body_id.call(:drawer_item, self),
+      broadcast_replace_to(*stream, target: Signum.config.notification_body_id.call(:drawer_item, self),
         html: ActionController::Base.render(Signum::NotificationBody::Component.new(self, {type: :drawer_item, timeout: 5})))
     end
 

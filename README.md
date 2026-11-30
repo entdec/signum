@@ -4,7 +4,35 @@ Short description and motivation.
 
 ## Usage
 
-How to use my plugin.
+Send a notification to:
+
+```ruby
+Signum.info(user, text: "Your export is ready")          # a user: theirs alone
+Signum.info(account, text: "Maintenance tonight")         # a group: the users whose pages have it among config.groups
+Signum.info(:all, text: "New version")                    # every page
+Signum.error(request.session.id, text: "Not found")       # a key: the pages that pass it to the component
+```
+
+Also `success`, `warning` and `signal`. Each goes to the Turbo stream of whom it is for, `[user, :signals]`,
+`[account, :signals]` or `[:signals, key]`, and a page subscribes only to its own: its user's, every page's, its user's
+groups' and the keys it passes:
+
+```erb
+<%= render Signum::Notifications::Component.new %>                      <%# signed in %>
+<%= render Signum::Notifications::Component.new([request.session.id]) %> <%# nobody signed in yet %>
+```
+
+```ruby
+Signum.setup do |config|
+  config.current_user = -> { Current.user }
+  config.groups = -> { [Current.account].compact } # none without a user
+end
+```
+
+Only the current user's own notification is theirs to show or close (`Signum::SignalController`).
+
+Before 0.10, every notification was broadcast to one stream, `:signals`, that every page subscribed to, so each
+browser received every user's (and only didn't show them).
 
 ## Installation
 

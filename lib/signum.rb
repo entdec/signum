@@ -6,6 +6,9 @@ module Signum
   class Error < StandardError
   end
 
+  # The key of the signals for every page
+  ALL = "all"
+
   class << self
     def config
       @config ||= Configuration.new
@@ -20,13 +23,20 @@ module Signum
     #   @i18n_store ||= Nuntius::I18nStore.new
     # end
 
-    # Generic notice
+    # Generic notice, for:
+    #
+    # - a user: theirs alone
+    # - another record (an account, say): the users whose pages have it among config.groups
+    # - several of these (an array or a relation): each of them
+    # - a key (a string or symbol): the pages that pass it to Signum::Notifications::Component (a session's id, say),
+    #   or every page for :all
     def signal(signalable_receiver, options)
       return unless signalable_receiver
 
       if signalable_receiver.is_a?(Signum.config.user_model_name.constantize)
         signalable_receiver.signals.create!(options)
-
+      elsif signalable_receiver.is_a?(ActiveRecord::Base)
+        Signal.create!(options.merge(signalable: signalable_receiver))
       elsif signalable_receiver.respond_to?(:each)
         signalable_receiver.each { |signalable| signal(signalable, options) }
         nil
@@ -34,6 +44,20 @@ module Signum
         Signal.create!(options.merge(key: signalable_receiver.to_s))
       end
     end
+
+    # The Turbo stream of a user, group (a record) or key, which its signals are broadcast to
+    def stream_for(receiver)
+      receiver.is_a?(ActiveRecord::Base) ? [receiver, :signals] : [:signals, receiver.to_s]
+    end
+
+    # The streams a page subscribes to: its user's, every page's (:all), its user's groups' (config.groups) and its
+    # keys'. Without a user, no groups: they're for the users of a group, not whoever visits its pages.
+    def streams_for(user, keys = [])
+      ([user, ALL] + groups_for(user) + Array(keys)).compact_blank.uniq.map { |receiver| stream_for(receiver) }
+    end
+
+    # The groups whose signals the user gets (config.groups), none without one
+    def groups_for(user) = user ? Array(config.groups.call).compact : []
 
     # Signal about something that happened
     def info(signalable, options)

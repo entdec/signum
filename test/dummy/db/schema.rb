@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.1].define(version: 2024_04_10_100722) do
+ActiveRecord::Schema[7.1].define(version: 2026_11_30_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -64,6 +64,12 @@ ActiveRecord::Schema[7.1].define(version: 2024_04_10_100722) do
     t.index ["key"], name: "index_signum_signals_on_key"
     t.index ["signalable_type", "signalable_id"], name: "index_signum_signals_on_signalable_type_and_signalable_id"
     t.index ["subjectable_type", "subjectable_id"], name: "index_signum_signals_on_subjectable"
+  end
+
+  create_table "teams", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "name"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "users", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
