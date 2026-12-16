@@ -10,7 +10,10 @@ module Signum
     setup { freeze_time } # travel drops fractions of a second, which would blur `every`
 
     # assert_no_turbo_stream_broadcasts counts every broadcast of the test so far, not only the block's
-    def assert_no_new_broadcasts(stream, &) = assert_empty capture_turbo_stream_broadcasts(stream, &)
+    def assert_no_new_broadcasts(stream, &)
+      streams = capture_turbo_stream_broadcasts(stream, &)
+      assert_empty streams.map { |turbo_stream| [turbo_stream["action"], turbo_stream["target"]] }
+    end
 
     test "not shown before after" do
       progress = Signum.progress(users(:one), text: "Shipping", total: 10, after: 5)
@@ -70,14 +73,17 @@ module Signum
       assert_includes streams.first.to_html, 'aria-valuenow="100"'
       assert_includes streams.first.to_html, 'data-signum-notification-body-sticky-value="false"'
 
+      progress = Signum.progress(users(:one), text: "Shipping", total: 10)
+      progress.advance
       streams = capture_turbo_stream_broadcasts([users(:one), :signals]) { progress.close }
       assert_equal [["remove", progress.balloon_id]], streams.map { |stream| [stream["action"], stream["target"]] }
 
-      unshown = Signum.progress(users(:one), text: "Shipping", total: 10, after: 5)
-      unshown.advance
+      unshown_finished, unshown_closed = 2.times.map do
+        Signum.progress(users(:one), text: "Shipping", total: 10, after: 5).tap(&:advance)
+      end
       assert_no_new_broadcasts([users(:one), :signals]) do
-        unshown.finish
-        unshown.close
+        unshown_finished.finish
+        unshown_closed.close
       end
     end
 
@@ -98,6 +104,42 @@ module Signum
       assert_not_equal one.balloon_id, two.balloon_id
       assert_equal one, two.replaces
       assert_nil Signum.progress(nil, text: "x", total: 1)
+    end
+
+    test "two progresses render distinct body ids; a stored signal's body id is unchanged" do
+      body_ids = 2.times.map do
+        progress = Signum.progress(users(:one), text: "x", total: 1)
+        Nokogiri::HTML5.fragment(capture_turbo_stream_broadcasts([users(:one), :signals]) { progress.advance }.first.to_html)
+          .at_css(".signum-notification-body")["id"]
+      end
+      assert_equal 2, body_ids.uniq.size
+
+      signal = Signum.info(users(:one), text: "Stored")
+      assert_equal "notification_balloon_#{users(:one).id}_#{signal.id}",
+        Signum.config.notification_body_id.call(:balloon, signal)
+    end
+
+    test "after finish or close a progress is ended: nothing changes or broadcasts" do
+      finished = Signum.progress(users(:one), text: "Shipping", total: 10)
+      finished.advance
+      finished.finish
+      closed = Signum.progress(users(:one), text: "Shipping", total: 10)
+      closed.advance
+      closed.close
+      travel 1.second
+
+      assert_no_new_broadcasts([users(:one), :signals]) do
+        [finished, closed].each do |progress|
+          progress.advance
+          progress.count = 3
+          progress.text = "Later"
+          progress.title = "Later"
+          progress.finish
+          progress.close
+        end
+      end
+      assert_equal 10, finished.count
+      assert_equal 1, closed.count
     end
   end
 end

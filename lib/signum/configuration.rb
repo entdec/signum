@@ -43,7 +43,7 @@ module Signum
       signalable.is_a?(String) ? "balloon_notifications_#{signalable}" : "balloon_notifications_#{(signalable || Signum.config.current_user.call)&.class&.name}_#{(signalable || Signum.config.current_user.call)&.id}"
     }
     option :notification_body_id, default: ->(type = nil, signal = nil) {
-      "notification_#{type}_#{signal.signalable_id}_#{signal.id}"
+      "notification_#{type}_#{signal.signalable_id}_#{signal.balloon_token || signal.id}"
     }
     option :balloon_id, default: ->(signal) { "signum_balloon_#{signal.balloon_token || signal.id}" }
     option :icons,

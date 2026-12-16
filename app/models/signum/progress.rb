@@ -23,22 +23,31 @@ module Signum
     end
 
     def count=(count)
+      return if ended?
+
       @count = @signal.count = count
       changed
     end
 
     def text=(text)
+      return if ended?
+
       @signal.text = text
       changed
     end
 
     def title=(title)
+      return if ended?
+
       @signal.title = title
       changed
     end
 
-    # Shows it at 100% and lets it close like any balloon (only if it was shown)
+    # Shows it at 100% and lets it close like any balloon (only if it was shown); ends it
     def finish
+      return if ended?
+
+      @ended = true
       return unless shown?
 
       @count = @signal.count = total
@@ -46,8 +55,11 @@ module Signum
       broadcast
     end
 
-    # Removes it now (only if it was shown)
+    # Removes it now (only if it was shown); ends it
     def close
+      return if ended?
+
+      @ended = true
       return unless shown?
 
       Turbo::StreamsChannel.broadcast_remove_to(*stream, target: balloon_id)
@@ -55,6 +67,9 @@ module Signum
 
     # Whether it was ever broadcast
     def shown? = @broadcast_at.present?
+
+    # Whether it was finished or closed: later changes, finish and close do nothing
+    def ended? = @ended.present?
 
     def balloon_id = @signal.balloon_id
 
