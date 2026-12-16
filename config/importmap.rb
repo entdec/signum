@@ -1,4 +1,5 @@
 pin "@hotwired/stimulus", to: "@hotwired--stimulus.js" # @3.2.2
+pin "@rails/request.js", to: "@rails--request.js.js" # @0.0.13
 
 pin "signum", to: "signum/application.js"
 

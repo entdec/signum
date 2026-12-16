@@ -4,6 +4,8 @@
   "description": "",
   "author": "Tom de Grunt",
   "license": "MIT",
-  "devDependencies": {
+  "dependencies": {
+    "@hotwired/stimulus": "^3.2.2",
+    "@rails/request.js": "^0.0.13"
   }
 }
