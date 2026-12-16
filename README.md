@@ -42,19 +42,42 @@ Add this line to your application's Gemfile:
 gem 'signum'
 ```
 
-Add signum to your package.json:
+Signum's JavaScript (its Stimulus controllers) comes with the gem and is served with importmap-rails: the engine
+pins `signum`, its controllers, `@hotwired/stimulus` and `@rails/request.js` (both vendored), so the host app only
+imports it in its `app/javascript/application.js`:
 
-```
-yarn add signum
+```js
+import "signum"
 ```
 
-Add signum to your application.js:
+The host app's own pins come after the engine's, so it can pin its own Stimulus or `@rails/request.js` instead. Signum
+registers its controllers with `window.Stimulus` when the host app has started Stimulus that way, otherwise it starts
+an application of its own. There is no npm package: a host app that bundles its JavaScript (jsbundling-rails) loads
+Signum's through the import map next to its bundle, with `<%= javascript_importmap_tags "signum" %>` in the layout.
 
+Render the notifications in the layout, see [Usage](#usage). The icons are Font Awesome classes
+(`config.icons`), so the host app loads Font Awesome.
+
+### Styles
+
+The components are styled with Tailwind CSS and use a `primary` colour (`primary-500`) that the host app defines.
+
+With tailwindcss-rails v4 (Tailwind CSS v4), `bin/rails tailwindcss:build` generates `app/assets/builds/tailwind/signum.css`
+from the engine's `app/assets/tailwind/signum/engine.css`; import it and define the colour in
+`app/assets/tailwind/application.css`:
+
+```css
+@import "tailwindcss";
+@import "../builds/tailwind/signum";
+
+@theme {
+  --color-primary-500: var(--color-blue-500);
+}
 ```
-import { Signum } from "@entdec/signum"
-// application is a Stimulus application
-Signum.start(application)
-```
+
+With tailwindcss-rails v3, `bin/rails tailwindcss:build` first adds Signum's files to `config/tailwind.config.js` and
+imports its CSS into `app/assets/stylesheets/application.tailwind.css` (`bin/rails signum:tailwindcss:config`); define
+`primary` under `theme.extend.colors` in `config/tailwind.config.js`.
 
 ## Use
 
