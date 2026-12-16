@@ -43,7 +43,7 @@ module Signum
     def broadcast_create
       broadcast! if can_broadcast?
 
-      replaced_id = Signum.replace(replaces)
+      replaced_id = Progress.take_place_of(replaces)
       broadcast_remove_to(*stream, target: replaced_id) if replaced_id
       broadcast_prepend_to(*stream, target: Signum.config.balloon_notifications_container_id.call(key.presence || signalable),
         html: ActionController::Base.render(Signum::Notification::Component.new(self)))

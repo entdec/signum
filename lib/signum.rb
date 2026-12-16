@@ -90,10 +90,6 @@ module Signum
     # The balloon a Signum::Signal or Signum::Progress stands for on screen (its wrapper's id), nil for nil or none
     def on_screen_balloon_id(balloon) = balloon&.on_screen_balloon_id
 
-    # A new balloon takes the place of `balloon` (replaces:): returns the id of the balloon to remove, if any. A
-    # progress is marked replaced, so it stands for nothing afterwards and is replaced only once.
-    def replace(balloon) = balloon.is_a?(Progress) ? balloon.replace! : on_screen_balloon_id(balloon)
-
     # A progress balloon for a long operation (Signum::Progress): broadcast directly, without a record, so it shows
     # while a transaction is still open. Receiver as for signal, except several. Not shown before `after` seconds;
     # updated at most once per `every` seconds.

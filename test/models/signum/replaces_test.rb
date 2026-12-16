@@ -46,6 +46,17 @@ module Signum
       assert_equal %w[replace], streams.map { |stream| stream["action"] } # removed only when first shown
     end
 
+    test "a progress closed before it was shown still stands for what it replaces" do
+      started = Signum.info(users(:one), text: "Started")
+      progress = Signum.progress(users(:one), text: "Releasing", total: 1, after: 5, replaces: started)
+      progress.advance
+      progress.close # never shown
+      streams = capture_turbo_stream_broadcasts([users(:one), :signals]) do
+        Signum.success(users(:one), text: "Released", replaces: progress)
+      end
+      assert_equal ["remove", started.balloon_id], [streams.first["action"], streams.first["target"]]
+    end
+
     test "a progress is replaced only once" do
       progress = Signum.progress(users(:one), text: "Packing", total: 1)
       progress.advance

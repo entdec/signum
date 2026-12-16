@@ -5,6 +5,13 @@ module Signum
   class Progress
     attr_reader :receiver, :total, :replaces
 
+    # Internal (Signal and Progress, for replaces:): a new balloon takes the place of `balloon`; returns the id of the
+    # balloon to remove, if any. A progress is marked replaced, so it stands for nothing afterwards and is replaced
+    # only once.
+    def self.take_place_of(balloon) # :nodoc:
+      balloon.is_a?(Progress) ? balloon.replace! : Signum.on_screen_balloon_id(balloon)
+    end
+
     def initialize(receiver, text:, total:, title: nil, icon: nil, kind: "info", after: 0, every: 0.5, replaces: nil)
       @receiver = receiver.is_a?(ActiveRecord::Base) ? receiver : receiver.to_s
       @total = total
@@ -88,12 +95,12 @@ module Signum
       Signum.on_screen_balloon_id(replaces)
     end
 
-    # Another balloon takes its place (Signum.replace): marks it replaced, and ended, and returns the id of the balloon
+    # Another balloon takes its place (Progress.take_place_of): marks it replaced, and ended, and returns the id of the balloon
     # to remove, the one it stands for, marking what it replaces replaced in turn
-    def replace!
+    def replace! # :nodoc:
       return if replaced?
 
-      id = shown? ? on_screen_balloon_id : Signum.replace(replaces)
+      id = shown? ? on_screen_balloon_id : Progress.take_place_of(replaces)
       @replaced = @ended = true
       id
     end
@@ -114,7 +121,7 @@ module Signum
       if shown?
         Turbo::StreamsChannel.broadcast_replace_to(*stream, target: balloon_id, html:)
       else
-        replaced_id = Signum.replace(replaces)
+        replaced_id = Progress.take_place_of(replaces)
         Turbo::StreamsChannel.broadcast_remove_to(*stream, target: replaced_id) if replaced_id
         Turbo::StreamsChannel.broadcast_prepend_to(*stream,
           target: Signum.config.balloon_notifications_container_id.call(receiver), html:)

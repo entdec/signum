@@ -142,7 +142,8 @@ was.
 
 `Signum.signal`, `info`, `success`, `warning`, `error` and `Signum.progress` take `replaces:`, a signal or a progress
 whose balloon the new one takes the place of: when the new balloon is first shown, the old one is removed. Only
-balloons are replaced; stored signals keep their drawer items.
+balloons are replaced; stored signals keep their drawer items. `replaces:` assumes the same receiver, and the replaced
+balloon must already have been broadcast (a signal created before the work's transaction, say).
 
 ```ruby
 started = Signum.info(Current.user, text: "Import started")
