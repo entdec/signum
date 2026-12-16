@@ -87,8 +87,10 @@ module Signum
       signal(signalable, options.merge(kind: "warning", icon: Signum.config.icons[:warning]))
     end
 
-    # The balloon a Signum::Signal or Signum::Progress stands for on screen (its wrapper's id), nil for nil or none
-    def on_screen_balloon_id(balloon) = balloon&.on_screen_balloon_id
+    # Internal (for replaces:): the balloon a Signum::Signal or Signum::Progress stands for on screen (its wrapper's id), nil for nil or none
+    def on_screen_balloon_id(balloon) # :nodoc:
+      balloon&.on_screen_balloon_id
+    end
 
     # A progress balloon for a long operation (Signum::Progress): broadcast directly, without a record, so it shows
     # while a transaction is still open. Receiver as for signal, except several. Not shown before `after` seconds;

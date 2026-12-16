@@ -15,6 +15,13 @@ module Signum
       assert_empty streams.map { |turbo_stream| [turbo_stream["action"], turbo_stream["target"]] }
     end
 
+    test "several receivers are refused" do
+      [[users(:one), users(:two)], User.all].each do |receivers|
+        error = assert_raises(ArgumentError) { Signum.progress(receivers, text: "Shipping", total: 10) }
+        assert_match(/one receiver/, error.message)
+      end
+    end
+
     test "not shown before after" do
       progress = Signum.progress(users(:one), text: "Shipping", total: 10, after: 5)
       assert_no_new_broadcasts([users(:one), :signals]) { progress.advance(3) }

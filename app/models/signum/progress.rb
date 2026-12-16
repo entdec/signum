@@ -13,6 +13,10 @@ module Signum
     end
 
     def initialize(receiver, text:, total:, title: nil, icon: nil, kind: "info", after: 0, every: 0.5, replaces: nil)
+      if !receiver.is_a?(ActiveRecord::Base) && receiver.respond_to?(:each)
+        raise ArgumentError, "Signum.progress takes one receiver (a record or a key), not several: #{receiver.class}"
+      end
+
       @receiver = receiver.is_a?(ActiveRecord::Base) ? receiver : receiver.to_s
       @total = total
       @after = after

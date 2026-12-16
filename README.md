@@ -157,6 +157,22 @@ before that what it replaces. So started, progress and done are one balloon whet
 was never shown, and "done" replaces "started") or slow. A progress that is replaced stands for nothing afterwards: it
 is replaced only once, and if it was still running, later changes, `finish` and `close` do nothing.
 
+### Balloon and body ids
+
+Every balloon sits in a wrapper whose id comes from the `balloon_id` config option, called with the signal. The
+default is `signum_balloon_<balloon_token or id>`; a progress has a `balloon_token` instead of an id, which is why
+`Signal#balloon_id` and `Progress#balloon_id` exist.
+
+```ruby
+Signum.configure do |config|
+  config.balloon_id = ->(signal) { "my_balloon_#{signal.balloon_token || signal.id}" }
+end
+```
+
+If your app overrides `notification_body_id`, keep using `signal.balloon_token || signal.id` in it, as the default
+does. A progress has no id, so ids built from `signal.id` alone are the same for all progress balloons, which then
+share one body id.
+
 ## Contributing
 
 Contribution directions go here.
