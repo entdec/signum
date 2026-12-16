@@ -2,12 +2,17 @@
 set -e
 
 MISE="$HOME/.local/bin/mise"
-eval "$("$MISE" activate bash)"
+# Trust first, activating reads mise.local.toml too, e.g. the GitHub Packages
+# credential bundler needs for shipkit (BUNDLE_RUBYGEMS__PKG__GITHUB__COM)
 "$MISE" trust
+eval "$("$MISE" activate bash)"
 "$MISE" install
 sudo chmod 666 /ssh-agent
+# So git over SSH, e.g. a git source in the Gemfile, doesn't stop to ask
+mkdir -p ~/.ssh
+ssh-keygen -F github.com >/dev/null 2>&1 || ssh-keyscan -t ed25519 github.com 2>/dev/null >> ~/.ssh/known_hosts
 
-"$MISE" exec -- npm install
+[ ! -f package.json ] || "$MISE" exec -- npm install
 "$MISE" exec -- bundle install
-"$MISE" exec --cd test/dummy -- rake db:prepare
-"$MISE" exec --cd test/dummy -- rake tailwindcss:config
+# A Rails engine: its bin/rails has the dummy app's tasks under app:
+"$MISE" exec -- bin/rails app:db:prepare
