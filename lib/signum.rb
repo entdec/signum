@@ -86,6 +86,15 @@ module Signum
 
       signal(signalable, options.merge(kind: "warning", icon: Signum.config.icons[:warning]))
     end
+
+    # A progress balloon for a long operation (Signum::Progress): broadcast directly, without a record, so it shows
+    # while a transaction is still open. Receiver as for signal, except several. Not shown before `after` seconds;
+    # updated at most once per `every` seconds.
+    def progress(receiver, text:, total:, title: nil, icon: nil, kind: "info", after: 0, every: 0.5, replaces: nil)
+      return unless receiver
+
+      Progress.new(receiver, text:, total:, title:, icon:, kind:, after:, every:, replaces:)
+    end
   end
 
   # Include helpers
