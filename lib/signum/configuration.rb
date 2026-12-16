@@ -45,6 +45,7 @@ module Signum
     option :notification_body_id, default: ->(type = nil, signal = nil) {
       "notification_#{type}_#{signal.signalable_id}_#{signal.id}"
     }
+    option :balloon_id, default: ->(signal) { "signum_balloon_#{signal.balloon_token || signal.id}" }
     option :icons,
       default: {info: "fa-solid fa-circle-info fa-lg",
                 error: "fa-solid fa-square-xmark fa-lg",

@@ -14,11 +14,17 @@ module Signum
 
     has_many_attached :attachments
 
+    # Names the balloon before the signal is saved (not persisted); the balloon id uses it in place of the id
+    attr_accessor :balloon_token
+
     after_create_commit :broadcast_create
     after_update_commit :broadcast_update
 
     # The stream it is broadcast to
     def stream = Signum.stream_for(key.presence || signalable)
+
+    # The id of the balloon's wrapper, to replace or remove the balloon as a whole
+    def balloon_id = Signum.config.balloon_id.call(self)
 
     # Whether it is the user's to show or close: their own, or one for a group or key, which isn't anyone's
     def for?(user)
