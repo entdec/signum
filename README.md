@@ -173,6 +173,24 @@ If your app overrides `notification_body_id`, keep using `signal.balloon_token |
 does. A progress has no id, so ids built from `signal.id` alone are the same for all progress balloons, which then
 share one body id.
 
+## Development
+
+Each checkout gets its own development environment (a devcontainer with Postgres, Valkey and Selenium), see
+`bin/de help`:
+
+```sh
+bin/de up                                    # start it, install the gems and prepare the databases
+bin/de exec bin/rails test                   # run the tests
+bin/de exec bin/rails s -b 0.0.0.0           # serve the dummy app
+bin/de status                                # its URLs, e.g. http://app.signum-<branch>.orb.local:3000
+```
+
+The dummy app's page at `/` has buttons that start a job showing progress balloons: fast (only the final
+notification), slow (a progress balloon after 5 seconds, replaced by the final notification), slow replacing a
+"Started…" notification, failing halfway (an error notification replaces the progress) and separate balloons (no
+`replaces:`). The jobs run in the server process (Active Job's async adapter). After changing styles, rebuild them with
+`bin/de exec bin/rails app:tailwindcss:build`.
+
 ## Contributing
 
 Contribution directions go here.

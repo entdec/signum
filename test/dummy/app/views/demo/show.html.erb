@@ -1,0 +1,21 @@
+<h1 class="text-xl font-semibold">Signum: progress balloons</h1>
+<p class="mt-1 text-sm text-gray-600">
+  Each button starts a job that works in a transaction. Its progress balloon shows after 5 seconds; the final
+  notification appears once the transaction committed.
+</p>
+
+<ul class="mt-6 space-y-3">
+  <% [
+    ["fast", "Fast", "About 2 seconds: only the final notification appears."],
+    ["slow", "Slow", "About 15 seconds: a progress balloon after 5 seconds, the final notification takes its place."],
+    ["replacing", "Slow, replacing a started notification", "A \"Started…\" notification first, the progress takes its place, the final one the progress's."],
+    ["failing", "Fails halfway", "The progress, then an error notification in its place."],
+    ["separate", "Separate balloons", "No replacing: the progress finishes, the final notification is a balloon of its own."]
+  ].each do |scenario, label, description| %>
+    <li class="flex items-center gap-4">
+      <%= button_to label, demo_path(scenario), id: "demo_#{scenario}",
+        class: "w-72 rounded bg-blue-600 px-3 py-2 text-left text-sm font-medium text-white hover:bg-blue-500" %>
+      <span class="text-sm text-gray-700"><%= description %></span>
+    </li>
+  <% end %>
+</ul>

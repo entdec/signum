@@ -11,3 +11,4 @@ node_modules
 mise.local.toml
 .devcontainer/.env
 .devcontainer/de-host/
+test/dummy/app/assets/builds/

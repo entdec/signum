@@ -24,3 +24,8 @@ gem "sprockets-rails"
 source "https://rubygems.pkg.github.com/entdec" do
   gem "shipkit"
 end
+
+group :development do
+  # Serves the dummy app's demo page; WEBrick can't do Action Cable's websockets
+  gem "puma"
+end

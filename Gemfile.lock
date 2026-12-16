@@ -166,6 +166,8 @@ GEM
     prism (2.3.0)
     psych (5.1.2)
       stringio
+    puma (8.2.0)
+      nio4r (~> 2.0)
     pundit (2.3.1)
       activesupport (>= 3.0.0)
     racc (1.8.1)
@@ -310,6 +312,7 @@ PLATFORMS
 DEPENDENCIES
   auxilium (~> 3)!
   debug (~> 1.0)
+  puma
   rubocop (~> 1)
   shipkit!
   signum!
