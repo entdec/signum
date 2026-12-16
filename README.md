@@ -110,6 +110,52 @@ The key all is supported out of the box, any other key needs you to pass it in t
 = render(Signum::Notifications::Component.new([request.session.id]))
 ```
 
+### Progress
+
+For a long operation, `Signum.progress` shows a progress balloon. It is broadcast directly to the receiver's stream,
+without a record, so it shows while the operation's transaction is still open. It is never stored and has no drawer
+item. The receiver is a user, a group record or a key, as for `Signum.signal` (not several at once).
+
+```ruby
+progress = Signum.progress(Current.user, text: "Importing orders", total: orders.size,
+  title: nil,          # optional
+  icon: nil,           # defaults to the kind's icon
+  kind: "info",        # info, success, warning or error
+  after: 5,            # show nothing for the first 5 seconds (default 0), so quick operations show no balloon
+  every: 0.5,          # update the balloon at most once per 0.5 seconds (the default)
+  replaces: nil)       # the balloon it takes the place of, see below
+
+orders.each do |order|
+  import(order)
+  progress.advance     # or progress.advance(n), progress.count = n
+end
+progress.text = "Importing order lines" # text and title can change too
+progress.finish        # shows it at 100% and lets it close like any balloon
+```
+
+The first change after `after` seconds shows the balloon; later changes update it, each carrying the latest count, text
+and title. `finish` shows it complete and lets it time out; `close` removes it at once. Either ends it: later changes,
+`finish` and `close` do nothing. A progress that was never shown broadcasts nothing at all. `shown?` tells whether it
+was.
+
+### Replacing a balloon
+
+`Signum.signal`, `info`, `success`, `warning`, `error` and `Signum.progress` take `replaces:`, a signal or a progress
+whose balloon the new one takes the place of: when the new balloon is first shown, the old one is removed. Only
+balloons are replaced; stored signals keep their drawer items.
+
+```ruby
+started = Signum.info(Current.user, text: "Import started")
+progress = Signum.progress(Current.user, text: "Importing orders", total: orders.size, after: 5, replaces: started)
+# ...
+Signum.success(Current.user, text: "Import done", replaces: progress)
+```
+
+What a progress stands for on screen is its own balloon once shown (also when finished, until it times out), and
+before that what it replaces. So started, progress and done are one balloon whether the import was quick (the progress
+was never shown, and "done" replaces "started") or slow. A progress that is replaced stands for nothing afterwards: it
+is replaced only once, and if it was still running, later changes, `finish` and `close` do nothing.
+
 ## Contributing
 
 Contribution directions go here.

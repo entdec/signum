@@ -17,6 +17,10 @@ module Signum
     # Names the balloon before the signal is saved (not persisted); the balloon id uses it in place of the id
     attr_accessor :balloon_token
 
+    # The balloon this one takes the place of: a Signum::Signal, a Signum::Progress or nil (not persisted). Its balloon
+    # is removed when this one is broadcast; drawer items stay.
+    attr_accessor :replaces
+
     after_create_commit :broadcast_create
     after_update_commit :broadcast_update
 
@@ -25,6 +29,9 @@ module Signum
 
     # The id of the balloon's wrapper, to replace or remove the balloon as a whole
     def balloon_id = Signum.config.balloon_id.call(self)
+
+    # The balloon it stands for when another replaces it: its own
+    def on_screen_balloon_id = balloon_id
 
     # Whether it is the user's to show or close: their own, or one for a group or key, which isn't anyone's
     def for?(user)
@@ -36,6 +43,8 @@ module Signum
     def broadcast_create
       broadcast! if can_broadcast?
 
+      replaced_id = Signum.replace(replaces)
+      broadcast_remove_to(*stream, target: replaced_id) if replaced_id
       broadcast_prepend_to(*stream, target: Signum.config.balloon_notifications_container_id.call(key.presence || signalable),
         html: ActionController::Base.render(Signum::Notification::Component.new(self)))
 
