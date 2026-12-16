@@ -209,10 +209,13 @@ bin/de exec bin/rails s -b 0.0.0.0           # or only serve the dummy app
 bin/de status                                # its URLs, e.g. http://app.signum-<branch>.orb.local:3000
 ```
 
-The dummy app's page at `/` has buttons that start a job showing progress balloons: fast (only the final
-notification), slow (a progress balloon after 5 seconds, replaced by the final notification), slow replacing a
-"Started…" notification, failing halfway (an error notification replaces the progress) and separate balloons (no
-`replaces:`). The jobs run in the server process (Active Job's async adapter). `bin/de procs` rebuilds the styles when they change;
+The dummy app's page at `/` has a button per usual notification (info, success, warning, error, a plain signal, a
+title, sticky, a custom icon, links, buttons, a count and total, an attachment, to this browser's session id as a key and
+to `:all`), each next to the code it runs (`test/dummy/app/models/demo_sample.rb`). Below them, buttons start a job
+showing progress balloons, next to the job's code: fast (only the final notification), slow (a progress balloon after
+5 seconds, replaced by the final notification), slow replacing a "Started…" notification, failing halfway (an error
+notification replaces the progress) and separate balloons (no `replaces:`). The jobs run in the server process (Active
+Job's async adapter). `bin/de procs` rebuilds the styles when they change;
 without it, rebuild them with `bin/de exec bin/rails app:tailwindcss:build`.
 
 ## Contributing

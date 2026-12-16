@@ -1,21 +1,44 @@
-<h1 class="text-xl font-semibold">Signum: progress balloons</h1>
+<h1 class="text-xl font-semibold">Signum demo</h1>
+
+<h2 class="mt-6 text-lg font-semibold">Notifications</h2>
 <p class="mt-1 text-sm text-gray-600">
-  Each button starts a job that works in a transaction. Its progress balloon shows after 5 seconds; the final
-  notification appears once the transaction committed.
+  Each button runs the code next to it, with <code>user</code> the demo user and <code>key</code> this browser's
+  session id, which the page passes to <code>Signum::Notifications::Component</code>.
 </p>
 
-<ul class="mt-6 space-y-3">
-  <% [
-    ["fast", "Fast", "About 2 seconds: only the final notification appears."],
-    ["slow", "Slow", "About 15 seconds: a progress balloon after 5 seconds, the final notification takes its place."],
-    ["replacing", "Slow, replacing a started notification", "A \"Started…\" notification first, the progress takes its place, the final one the progress's."],
-    ["failing", "Fails halfway", "The progress, then an error notification in its place."],
-    ["separate", "Separate balloons", "No replacing: the progress finishes, the final notification is a balloon of its own."]
-  ].each do |scenario, label, description| %>
-    <li class="flex items-center gap-4">
-      <%= button_to label, demo_path(scenario), id: "demo_#{scenario}",
-        class: "w-72 rounded bg-blue-600 px-3 py-2 text-left text-sm font-medium text-white hover:bg-blue-500" %>
-      <span class="text-sm text-gray-700"><%= description %></span>
+<ul class="mt-4 space-y-3">
+  <% DemoSample::ALL.each do |sample| %>
+    <li class="flex items-start gap-4">
+      <%= button_to sample.label, demo_sample_path(sample.name), id: "sample_#{sample.name}",
+        class: "w-48 shrink-0 rounded bg-blue-600 px-3 py-2 text-left text-sm font-medium text-white hover:bg-blue-500" %>
+      <pre class="min-w-0 grow overflow-x-auto rounded bg-white px-3 py-2 text-xs text-gray-800"><code><%= sample.code %></code></pre>
     </li>
   <% end %>
 </ul>
+
+<h2 class="mt-8 text-lg font-semibold">Progress balloons</h2>
+<p class="mt-1 text-sm text-gray-600">
+  Each button starts <code>DemoJob</code> with its scenario, which works in a transaction. Its progress balloon shows
+  after 5 seconds; the final notification appears once the transaction committed.
+</p>
+
+<div class="mt-4 flex flex-wrap items-start gap-6">
+  <ul class="space-y-3">
+    <% [
+      ["fast", "Fast", "About 2 seconds: only the final notification appears."],
+      ["slow", "Slow", "About 15 seconds: a progress balloon after 5 seconds, the final notification takes its place."],
+      ["replacing", "Slow, replacing a started notification", "A \"Started…\" notification first, the progress takes its place, the final one the progress's."],
+      ["failing", "Fails halfway", "The progress, then an error notification in its place."],
+      ["separate", "Separate balloons", "No replacing: the progress finishes, the final notification is a balloon of its own."]
+    ].each do |scenario, label, description| %>
+      <li class="flex items-center gap-4">
+        <%= button_to label, demo_path(scenario), id: "demo_#{scenario}",
+          class: "w-72 rounded bg-blue-600 px-3 py-2 text-left text-sm font-medium text-white hover:bg-blue-500" %>
+        <span class="max-w-md text-sm text-gray-700"><%= description %></span>
+      </li>
+    <% end %>
+  </ul>
+
+  <pre class="min-w-0 grow overflow-x-auto rounded bg-white px-3 py-2 text-xs text-gray-800"><code><%= method_source(DemoJob, :perform) %>
+<%= method_source(DemoJob, :work) %></code></pre>
+</div>
