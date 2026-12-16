@@ -1,10 +1,10 @@
 .signum-notification-body {
-  @apply flex flex-col w-full divide-y dark:divide-gray-500 dark:bg-gray-600;
+  @apply flex flex-col w-full divide-y divide-gray-200 dark:divide-gray-500 dark:bg-gray-600;
 }
 
 .signum-notification-body__mb {
   /*  main body */
-  @apply flex basis-full divide-x dark:divide-gray-500;
+  @apply flex basis-full divide-x divide-gray-200 dark:divide-gray-500;
 }
 
 .signum-notification-body__mb__bc {
@@ -13,25 +13,25 @@
 }
 
 .signum-notification-body__mb__bc__ic {
-  /* icon container */
+  /* icon container; the icon is an <i> (Font Awesome web fonts) or an <svg> (its JavaScript) with the kind as class */
   @apply grow-0 pl-2 pr-3;
 
-  svg.info {
+  .info {
     /* icon info */
     @apply text-sky-400;
   }
 
-  svg.success {
+  .success {
     /* icon success */
     @apply text-green-400;
   }
 
-  svg.error {
+  .error {
     /* icon error */
     @apply text-red-400;
   }
 
-  svg.warning {
+  .warning {
     /* icon warning */
     @apply text-orange-400;
   }
