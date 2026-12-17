@@ -1,5 +1,6 @@
 # The demo page's samples of the usual notifications. The page shows each sample's code, and its button runs that
-# same code (fixed code, chosen by name, never input), with `user` the demo user and `key` this browser's session id.
+# same code (fixed code, chosen by name, never input), with `user` the demo user and `key` a key kept in this
+# browser's session.
 class DemoSample
   Sample = Data.define(:name, :label, :code)
 

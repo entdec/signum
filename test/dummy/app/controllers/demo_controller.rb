@@ -22,11 +22,10 @@ class DemoController < ApplicationController
 
   private
 
-  # This browser's session id, a key for the "To a key" sample (the layout passes it to the Notifications component).
-  # A new session has no id until something is stored in it.
+  # A key kept in this browser's session, for the "To a key" sample (the layout passes it to the Notifications
+  # component). Not the session id: a new session has none until something is stored in it.
   def session_key
-    session[:demo] = true unless session.id
-    session.id.to_s
+    session[:signum_key] ||= SecureRandom.uuid
   end
 
   # Nobody signs in: the first user, also Signum's current user (config/initializers/signum.rb)

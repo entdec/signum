@@ -10,7 +10,7 @@ Send a notification to:
 Signum.info(user, text: "Your export is ready")          # a user: theirs alone
 Signum.info(account, text: "Maintenance tonight")         # a group: the users whose pages have it among config.groups
 Signum.info(:all, text: "New version")                    # every page
-Signum.error(request.session.id, text: "Not found")       # a key: the pages that pass it to the component
+Signum.error(signum_key, text: "Not found")               # a key: the pages that pass it to the component
 ```
 
 Also `success`, `warning` and `signal`. Each goes to the Turbo stream of whom it is for, `[user, :signals]`,
@@ -19,7 +19,22 @@ groups' and the keys it passes:
 
 ```erb
 <%= render Signum::Notifications::Component.new %>                      <%# signed in %>
-<%= render Signum::Notifications::Component.new([request.session.id]) %> <%# nobody signed in yet %>
+<%= render Signum::Notifications::Component.new([signum_key]) %>        <%# nobody signed in yet %>
+```
+
+A key for a visitor who isn't signed in yet can be a random value kept in their session. Not the session id: a new
+session has none until something is stored in it, so `request.session.id` is nil on a visitor's first page.
+
+```ruby
+class ApplicationController < ActionController::Base
+  helper_method :signum_key
+
+  private
+
+  def signum_key
+    session[:signum_key] ||= SecureRandom.uuid
+  end
+end
 ```
 
 ```ruby
@@ -128,9 +143,9 @@ Next to using a User (or any other model) another option is to use keys instead.
 s = Signum.signal(:all, text: "Hello World New", title: "Icon", icon:'fa-regular fa-t-rex')
 ```
 
-The key all is supported out of the box, any other key needs you to pass it in the Notifications::Component, here we're using the session.id:
+The key all is supported out of the box, any other key needs you to pass it in the Notifications::Component, here the `signum_key` from above:
 ```slim
-= render(Signum::Notifications::Component.new([request.session.id]))
+= render(Signum::Notifications::Component.new([signum_key]))
 ```
 
 ### Progress
@@ -210,8 +225,8 @@ bin/de status                                # its URLs, e.g. http://app.signum-
 ```
 
 The dummy app's page at `/` has a button per usual notification (info, success, warning, error, a plain signal, a
-title, sticky, a custom icon, links, buttons, a count and total, an attachment, to this browser's session id as a key and
-to `:all`), each next to the code it runs (`test/dummy/app/models/demo_sample.rb`). Below them, buttons start a job
+title, sticky, a custom icon, links, buttons, a count and total, an attachment, to a key kept in this browser's session
+and to `:all`), each next to the code it runs (`test/dummy/app/models/demo_sample.rb`). Below them, buttons start a job
 showing progress balloons, next to the job's code: fast (only the final notification), slow (a progress balloon after
 5 seconds, replaced by the final notification), slow replacing a "Started…" notification, failing halfway (an error
 notification replaces the progress) and separate balloons (no `replaces:`). The jobs run in the server process (Active

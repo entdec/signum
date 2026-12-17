@@ -3,7 +3,7 @@
 All notable changes to this project are documented in this file, in the format of
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [0.11.0] - Unreleased
+## [0.11.0] - 2026-12-17
 
 ### Added
 - `Signum.progress`: a progress balloon broadcast without a database record, so it shows while the caller's

@@ -13,7 +13,7 @@
   </head>
 
   <body class="bg-gray-100 p-6">
-    <%# This browser's session id is a key, for the "To a key" sample %>
+    <%# A key kept in this browser's session, for the "To a key" sample %>
     <%= render Signum::Notifications::Component.new([session_key]) %>
     <%= yield %>
   </body>
